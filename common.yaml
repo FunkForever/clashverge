@@ -54,6 +54,57 @@ rules:
   - DOMAIN,raw.githubusercontent.com,Tor SOCKS5              # Точечный фикс блокировки ТСПУ для raw-контента
   # Сам сайт github.com, остальные медиа-сервера githubusercontent и рабочий GitLab холдинга летят по DIRECT напрямую.
 
+  # ====================================================================
+  # ===== SPOTIFY: API НАПРЯМУЮ / КАРТИНКИ И ЗВУК В TOR ================
+  # ====================================================================
+  # Spotify abuse detection режет Tor-выходы на командах плеера
+  # (PLAYER_COMMAND_REJECTED → «Этот плейлист недоступен»),
+  # а CDN картинок/аудио IP не проверяет, но режется ТСПУ.
+  # Отсюда разделение: команды → DIRECT, контент → Tor.
+
+  # --- 1) API, авторизация, команды плеера: СТРОГО НАПРЯМУЮ ---
+  - DOMAIN-SUFFIX,wg.spotify.com,DIRECT           # spclient.wg — команды play, плейлисты
+  - DOMAIN-KEYWORD,spclient.spotify.com,DIRECT    # gew1-/guc3-spclient — региональные API
+  - DOMAIN-SUFFIX,dealer.spotify.com,DIRECT       # dealer / gew1-dealer — WebSocket плеера
+  - DOMAIN-SUFFIX,dual-gslb.spotify.com,DIRECT    # edge-web — балансировка API
+  - DOMAIN,apresolve.spotify.com,DIRECT           # выбор точки доступа
+  - DOMAIN,login5.spotify.com,DIRECT              # авторизация
+  - DOMAIN,accounts.spotify.com,DIRECT            # вход в аккаунт
+  - DOMAIN,api-partner.spotify.com,DIRECT         # библиотека, плейлисты, поиск
+  - DOMAIN,api.spotify.com,DIRECT                 # Web API
+  - DOMAIN,open.spotify.com,DIRECT                # веб-плеер
+  - DOMAIN,ap-gew1.spotify.com,DIRECT             # точки доступа (ЕС)
+  - DOMAIN,ap-gew4.spotify.com,DIRECT
+  - DOMAIN,ap-gue1.spotify.com,DIRECT             # точки доступа (США)
+  - DOMAIN,ap-gae2.spotify.com,DIRECT             # точки доступа (Азия)
+  - DOMAIN,ap-guc3.spotify.com,DIRECT
+
+  # --- 2) Обложки, статика, аудио-CDN: ЧЕРЕЗ TOR (обход ТСПУ) ---
+  - DOMAIN-SUFFIX,scdn.co,Tor SOCKS5              # i.scdn.co, mosaic, canvaz, seektables, encore
+  - DOMAIN-SUFFIX,pscdn.co,Tor SOCKS5             # картинки подкастов
+  - DOMAIN-SUFFIX,spotifycdn.com,Tor SOCKS5       # image-cdn-fa, pickasso, thisis-images
+  - DOMAIN-SUFFIX,spotifycdn.net,Tor SOCKS5
+  - DOMAIN-SUFFIX,audio-ak-spotify-com.akamaized.net,Tor SOCKS5
+  - DOMAIN-SUFFIX,heads4-ak-spotify-com.akamaized.net,Tor SOCKS5
+  - DOMAIN-SUFFIX,spotify-com.akamaized.net,Tor SOCKS5
+  - DOMAIN,audio4-ak-spotify-com.akamaized.net,Tor SOCKS5
+  - DOMAIN,heads-ak-spotify-com.akamaized.net,Tor SOCKS5
+  - DOMAIN,spotify.com.edgesuite.net,Tor SOCKS5
+  - DOMAIN,spotify.map.fastly.net,Tor SOCKS5
+  - DOMAIN,spotify.map.fastlylb.net,Tor SOCKS5
+
+  # --- 3) Остальное: напрямую ---
+  - DOMAIN-SUFFIX,spotify.com,DIRECT
+  - DOMAIN-SUFFIX,spoti.fi,DIRECT
+  - DOMAIN-SUFFIX,byspotify.com,DIRECT
+  - DOMAIN-SUFFIX,tospotify.com,DIRECT
+  - DOMAIN-SUFFIX,spotify-everywhere.com,DIRECT
+  - DOMAIN-SUFFIX,spotify.app.link,DIRECT
+  - IP-CIDR,35.186.224.0/24,DIRECT,no-resolve
+  - IP-CIDR,104.154.127.126/32,DIRECT,no-resolve
+  - DOMAIN-KEYWORD,spotify,DIRECT
+  # ===================== КОНЕЦ БЛОКА SPOTIFY ==========================
+
   # === 5. Сайты через Tor / Auto ===
   # 4pda
   - DOMAIN-SUFFIX,4pda.to,Tor SOCKS5
@@ -108,12 +159,6 @@ rules:
   - DOMAIN-SUFFIX,portchecker.co,Tor SOCKS5
   # small.oisd.nl
   - DOMAIN-SUFFIX,small.oisd.nl,Tor SOCKS5
-  
-  # ===== Авторизация и интерфейс Spotify (через группу Auto) =====
-  - DOMAIN-SUFFIX,spotify.com,Auto
-  - DOMAIN-SUFFIX,spoti.fi,Auto
-  - DOMAIN-SUFFIX,scdn.co,Auto
-  - DOMAIN-KEYWORD,spotify,Auto
 
   # telegram
   - DOMAIN-SUFFIX,telegram.org,Tor SOCKS5
